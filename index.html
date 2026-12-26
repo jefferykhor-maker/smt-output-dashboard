@@ -1,0 +1,1592 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SMT Pulse · Output Dashboard</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #122641;
+        --dim: #60728a;
+        --rule: #dfe6ee;
+        --teal: #008579;
+        --blue: #3269e3;
+        --orange: #b65a09;
+      }
+      body {
+        margin: 0;
+        background: #f3f6fa;
+        color: var(--ink);
+        font:
+          14px/1.45 "Inter Variable",
+          system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      header {
+        background: #10253f;
+        color: white;
+      }
+      .wrap {
+        width: min(1440px, 94%);
+        margin: auto;
+      }
+      .flex,
+      button,
+      .filters,
+      .seg,
+      .title,
+      .legend,
+      .logo,
+      .brand,
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .flex,
+      .title {
+        justify-content: space-between;
+      }
+      header .wrap {
+        min-height: 72px;
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.55px;
+      }
+      .logo {
+        background: #19c9aa;
+        color: #0e2840;
+        border-radius: 10px;
+        padding: 7px;
+      }
+      svg {
+        display: block;
+        flex-shrink: 0;
+      }
+      .demo {
+        color: #ffe1a3;
+        background: #ffb13d15;
+        border: 1px solid #ffc76555;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      button,
+      .field,
+      .seg {
+        font: inherit;
+        font-size: 13px;
+        font-weight: 570;
+        border: 1px solid #d6dfea;
+        border-radius: 8px;
+        background: white;
+        color: var(--ink);
+        height: 39px;
+      }
+      button {
+        cursor: pointer;
+        padding: 0 13px;
+        justify-content: center;
+      }
+      button:hover:enabled {
+        background: #edf4ff;
+      }
+      button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      #export {
+        background: #ffffff0e;
+        color: white;
+        border-color: #ffffff44;
+      }
+      #export:hover {
+        background: #ffffff22;
+      }
+      .title {
+        margin: 26px 0 20px;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 26px;
+        letter-spacing: -0.95px;
+      }
+      p,
+      small {
+        color: var(--dim);
+        font-size: 12px;
+      }
+      p {
+        margin-top: 4px;
+        font-size: 13px;
+      }
+      h2 {
+        font-size: 16px;
+        letter-spacing: -0.35px;
+      }
+      .filters {
+        flex-wrap: wrap;
+      }
+      .seg {
+        padding: 3px;
+        gap: 2px;
+      }
+      .seg button {
+        border: 0;
+        height: 31px;
+        border-radius: 5px;
+        color: var(--dim);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--ink);
+        color: white;
+      }
+      .field {
+        gap: 0;
+        position: relative;
+        padding: 0 10px;
+      }
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        background: white;
+        cursor: pointer;
+      }
+      select {
+        padding: 0 4px;
+        height: 100%;
+      }
+      .field svg {
+        margin-right: 6px;
+      }
+      .date {
+        padding: 0;
+        overflow: hidden;
+      }
+      .date button {
+        border: 0;
+        height: 100%;
+        padding: 0 8px;
+      }
+      .date button svg {
+        margin: 0;
+      }
+      .date label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding: 0 7px;
+        min-width: 146px;
+        height: 100%;
+        white-space: nowrap;
+      }
+      input[type="date"] {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+        height: 100%;
+      }
+      input[type="date"]::-webkit-calendar-picker-indicator {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+      }
+      label:focus-within {
+        outline: 2px solid #4b91eb;
+        outline-offset: -2px;
+      }
+      .cards,
+      .charts {
+        display: grid;
+        gap: 16px;
+        margin-bottom: 17px;
+      }
+      .cards {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      article {
+        background: white;
+        border: 1px solid var(--rule);
+        border-radius: 13px;
+        box-shadow: 0 2px 4px #10253f04;
+        min-width: 0;
+      }
+      .cards article {
+        padding: 17px 19px;
+        position: relative;
+        overflow: hidden;
+      }
+      .caption {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        color: #52647b;
+        font-size: 13px;
+        font-weight: 580;
+      }
+      .ico {
+        padding: 7px;
+        border-radius: 8px;
+        display: inline-block;
+      }
+      .value {
+        font-size: clamp(24px, 2.25vw, 36px);
+        font-weight: 690;
+        letter-spacing: -1.1px;
+        margin: 9px 0 3px;
+        line-height: 1.2;
+      }
+      .value em {
+        font-size: 17px;
+        font-weight: 500;
+        color: var(--dim);
+        font-style: normal;
+      }
+      .spark {
+        position: absolute;
+        bottom: 34px;
+        right: 16px;
+        width: 29%;
+        max-width: 105px;
+      }
+      .good {
+        color: var(--teal);
+      }
+      .low {
+        color: var(--orange);
+      }
+      .charts {
+        grid-template-columns: 1.16fr 1fr;
+      }
+      .charts article {
+        padding: 19px 20px 10px;
+      }
+      .legend {
+        color: #536880;
+        font-size: 11px;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .legend span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .legend i {
+        width: 10px;
+        height: 10px;
+        display: inline-block;
+        border-radius: 3px;
+      }
+      .legend .dash {
+        width: 16px;
+        border-top: 2px dashed #8190a6;
+        height: 0;
+      }
+      .plot {
+        position: relative;
+        margin-top: 10px;
+      }
+      .plot > svg {
+        width: 100%;
+        overflow: visible;
+      }
+      .plot text {
+        font: 11px system-ui;
+        fill: var(--dim);
+      }
+      .plot .num {
+        font-size: 11px;
+        fill: var(--ink);
+        font-weight: 650;
+      }
+      .tip {
+        position: absolute;
+        background: #112640f5;
+        color: white;
+        font-size: 12px;
+        padding: 10px 14px;
+        border-radius: 8px;
+        pointer-events: none;
+        top: 20px;
+        line-height: 1.7;
+        min-width: 140px;
+        z-index: 2;
+      }
+      .hot {
+        cursor: pointer;
+        fill: transparent;
+        outline: 0;
+      }
+      .hot:hover,
+      .hot:focus-visible {
+        fill: #536ca011;
+      }
+      .tableHead {
+        padding: 18px 20px;
+      }
+      .tableHead span {
+        font-size: 12px;
+        color: var(--dim);
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: right;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      td,
+      th {
+        padding: 13px 17px;
+        border-top: 1px solid #e6ebf1;
+      }
+      th {
+        font-size: 11px;
+        color: #546983;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        background: #f7f9fc;
+        cursor: pointer;
+        user-select: none;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+        padding-left: 21px;
+      }
+      td:first-child,
+      td:nth-last-child(4) {
+        font-weight: 650;
+      }
+      td:last-child,
+      th:last-child {
+        text-align: left;
+      }
+      td button {
+        height: auto;
+        background: transparent;
+        border: 0;
+        color: #2758ab;
+        font-weight: 650;
+        padding: 2px;
+      }
+      tbody tr:hover {
+        background: #f7fbff;
+      }
+      tfoot {
+        background: #f4f8fc;
+        font-weight: 700;
+      }
+      .tag {
+        font-size: 11px;
+        font-weight: 650;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 9px;
+        border-radius: 20px;
+      }
+      .tag:before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        background: currentColor;
+        border-radius: 50%;
+      }
+      .tag.good {
+        background: #e1f7f0;
+      }
+      .tag.low {
+        background: #fff1dc;
+      }
+      .meter {
+        display: inline-block;
+        background: #ecf0f6;
+        width: 70px;
+        height: 6px;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-right: 9px;
+        vertical-align: middle;
+      }
+      .meter i {
+        display: block;
+        height: 100%;
+        background: currentColor;
+        border-radius: 4px;
+      }
+      .rate {
+        display: inline-block;
+        min-width: 54px;
+      }
+      footer {
+        color: var(--dim);
+        font-size: 12px;
+        padding: 20px 0 34px;
+      }
+      dialog {
+        width: min(580px, 95%);
+        border: none;
+        border-radius: 16px;
+        padding: 22px;
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: #08183188;
+      }
+      dialog .scroll {
+        margin-top: 18px;
+      }
+      dialog td:last-child,
+      dialog th:last-child {
+        text-align: right;
+      }
+      dialog th {
+        cursor: auto;
+      }
+      @media (max-width: 1100px) {
+        .spark {
+          display: none;
+        }
+        .charts {
+          grid-template-columns: 1fr 1fr;
+        }
+        .charts .flex {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 6px;
+        }
+        .cards article {
+          padding: 14px;
+        }
+        .charts article {
+          padding: 15px;
+        }
+      }
+      @media (max-width: 840px) {
+        .cards {
+          grid-template-columns: 1fr 1fr;
+        }
+        .charts {
+          grid-template-columns: 1fr;
+        }
+        .cards,
+        .charts {
+          gap: 10px;
+          margin-bottom: 10px;
+        }
+        .charts .flex {
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+        .title {
+          margin: 17px 0;
+        }
+        .wrap {
+          width: 94%;
+        }
+        .brand {
+          font-size: 16px;
+        }
+        .filters {
+          gap: 7px;
+        }
+        .logo {
+          padding: 5px;
+        }
+        .tableHead {
+          flex-wrap: wrap;
+        }
+        .demo {
+          font-size: 10px;
+        }
+        .title h1 {
+          font-size: 22px;
+        }
+      }
+      @media (max-width: 580px) {
+        header .wrap {
+          flex-wrap: wrap;
+          padding: 12px 0;
+          gap: 8px;
+        }
+        .brand {
+          width: 100%;
+        }
+        header .filters {
+          width: 100%;
+          justify-content: space-between;
+        }
+        #export {
+          height: 31px;
+          font-size: 12px;
+        }
+        .filters {
+          width: 100%;
+        }
+        .date {
+          justify-content: space-between;
+          width: 100%;
+        }
+        .date label {
+          flex: 1;
+        }
+        .field:not(.date) {
+          flex: 1;
+          justify-content: center;
+        }
+        .cards article {
+          padding: 11px;
+        }
+        .caption {
+          font-size: 12px;
+          gap: 6px;
+        }
+        .ico {
+          padding: 4px;
+        }
+        .value {
+          font-size: 23px;
+        }
+        .cards small {
+          font-size: 11px;
+        }
+        .tableHead {
+          padding: 14px;
+        }
+        .charts article {
+          padding: 14px 12px 4px;
+        }
+        .legend {
+          gap: 8px;
+        }
+        td,
+        th {
+          padding: 11px;
+        }
+        .scroll td:first-child,
+        .scroll th:first-child {
+          position: sticky;
+          left: 0;
+          background: #f7faff;
+          padding-left: 12px;
+        }
+      }
+      :root {
+        color-scheme: dark;
+        --ink: #edf4f3;
+        --dim: #a4b2bf;
+        --rule: #28343d;
+        --teal: #52dba3;
+        --orange: #ffb563;
+        --panel: #151e25;
+      }
+      body {
+        background: #0b1116;
+      }
+      header {
+        background: #111a20;
+        border-bottom: 1px solid var(--rule);
+      }
+      .logo,
+      .seg button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #062b21;
+      }
+      button,
+      .seg,
+      .field,
+      article,
+      select,
+      input,
+      dialog {
+        background: var(--panel);
+        border-color: var(--rule);
+      }
+      #export {
+        background: #19382f;
+        color: #80e9b8;
+        border-color: #2c5748;
+      }
+      #export:hover,
+      button:hover:enabled,
+      .seg button:hover:enabled {
+        background: #284238;
+        color: white;
+      }
+      .caption,
+      .legend,
+      th {
+        color: var(--dim);
+      }
+      td,
+      th {
+        border-color: var(--rule);
+        padding: 13px 12px;
+      }
+      th,
+      tfoot,
+      .meter {
+        background: #1d2a32;
+      }
+      td button {
+        color: #87e8bf;
+      }
+      tbody tr:hover {
+        background: #1c2a30;
+      }
+      .tag.good {
+        background: #15392e;
+      }
+      .tag.low {
+        background: #392f21;
+      }
+      .charts {
+        grid-template-columns: minmax(0, 1.8fr) minmax(340px, 1fr);
+      }
+      .charts article {
+        padding-bottom: 16px;
+      }
+      .charts .flex {
+        flex-wrap: wrap;
+      }
+      .prediction {
+        background: linear-gradient(125deg, #18332c, var(--panel) 60%);
+        border-color: #2a493f;
+      }
+      .prediction .value {
+        color: #80ebbc;
+        margin-top: 17px;
+      }
+      .prediction .value em {
+        font-size: 13px;
+      }
+      details {
+        border-top: 1px solid var(--rule);
+        margin-top: 14px;
+        padding-top: 11px;
+        font-size: 12px;
+        color: var(--dim);
+      }
+      summary {
+        cursor: pointer;
+        color: #9cdcc3;
+      }
+      #summary .pair,
+      .shift .pair {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+        font-size: 13px;
+      }
+      .pair span {
+        color: var(--dim);
+      }
+      #summary .alert {
+        font-size: 13px;
+        padding: 10px 12px;
+        border-radius: 7px;
+        margin: 14px 0;
+        background: #0b1419;
+        line-height: 1.6;
+      }
+      .shift {
+        margin-top: 16px;
+      }
+      .shift .track {
+        height: 7px;
+        background: #2d3a42;
+        border-radius: 6px;
+        overflow: hidden;
+        margin: 9px 0;
+      }
+      .track div {
+        height: 100%;
+        background: var(--teal);
+        border-radius: 6px;
+      }
+      .shift:nth-child(2) .track div {
+        background: #8aabda;
+      }
+      .shift strong {
+        font-size: 17px;
+      }
+      #shiftNote {
+        margin-top: 19px;
+        padding-top: 12px;
+        border-top: 1px solid var(--rule);
+      }
+      .tip {
+        background: #090e13;
+        border: 1px solid #425461;
+      }
+      .hot:hover,
+      .hot:focus-visible {
+        fill: #d7fff815;
+      }
+      #table td:first-child,
+      #table th:first-child {
+        background: #18242b;
+        position: sticky;
+        left: 0;
+        z-index: 1;
+      }
+      #table td:nth-last-child(4) {
+        font-weight: 500;
+      }
+      #table td:nth-last-child(6) {
+        font-weight: 700;
+      }
+      #detailInfo {
+        line-height: 1.8;
+      }
+      @media (max-width: 940px) {
+        .charts {
+          grid-template-columns: 1fr;
+        }
+        .charts .flex {
+          flex-direction: row;
+        }
+        .tableHead {
+          flex-wrap: wrap;
+        }
+      }
+      @media (max-width: 580px) {
+        .scroll td:first-child,
+        .scroll th:first-child {
+          background: #18242b;
+        }
+        .charts article {
+          padding: 14px 12px;
+        }
+        .legend {
+          gap: 9px;
+        }
+      }
+      .health {
+        margin-bottom: 17px;
+        overflow: hidden;
+      }
+      #healthSummary {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin: 0 18px 18px;
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        background: #10191e;
+      }
+      #healthSummary > div {
+        padding: 14px 18px;
+      }
+      #healthSummary b {
+        display: block;
+        font-size: 23px;
+        letter-spacing: -0.6px;
+      }
+      #healthSummary > div:nth-child(3) b {
+        color: var(--teal);
+      }
+      #healthSummary > div:first-child b {
+        color: #9ab9ff;
+      }
+      .health details {
+        margin: 0;
+        padding: 13px 20px;
+      }
+      #equipment th {
+        cursor: default;
+      }
+      #equipment td,
+      #equipment th {
+        padding: 10px;
+        text-align: right;
+        font-weight: 500;
+      }
+      #equipment th {
+        font-weight: 650;
+      }
+      #equipment :is(td, th):first-child {
+        background: #18242b;
+        position: sticky;
+        left: 0;
+        text-align: left;
+        padding-left: 16px;
+        z-index: 1;
+      }
+      .gauge {
+        min-width: 76px;
+        color: var(--color);
+      }
+      .gauge div {
+        height: 4px;
+        background: #2b3843;
+        border-radius: 5px;
+        margin-top: 4px;
+      }
+      .gauge i {
+        display: block;
+        background: var(--color);
+        height: 100%;
+        border-radius: 5px;
+      }
+      #equipment svg {
+        margin: auto;
+      }
+      #detail {
+        width: min(1000px, 96%);
+      }
+      #equipmentDetails {
+        margin-top: 20px;
+      }
+      #equipmentDetails td {
+        font-weight: 500;
+      }
+      #equipmentDetails .scroll {
+        margin-top: 10px;
+      }
+      @media (max-width: 760px) {
+        #healthSummary {
+          grid-template-columns: 1fr 1fr;
+          margin: 0 10px 10px;
+        }
+        #healthSummary > div {
+          padding: 10px;
+        }
+        #healthSummary b {
+          font-size: 19px;
+        }
+        .health .tableHead {
+          align-items: start;
+          flex-direction: column;
+        }
+        #equipment td,
+        #equipment th {
+          padding: 9px 7px;
+        }
+      }
+
+      .jobs {
+        margin-bottom: 17px;
+      }
+      .job {
+        display: grid;
+        height: auto;
+        text-align: left;
+        justify-content: stretch;
+        gap: 8px;
+        padding: 14px;
+        background: #10191e;
+        border: 1px solid var(--rule);
+        border-radius: 9px;
+      }
+      .job strong {
+        color: var(--teal);
+        font-size: 14px;
+      }
+      .job b {
+        font: 600 13px monospace;
+        letter-spacing: 0.3px;
+      }
+      .job .track {
+        margin: 0;
+        height: 5px;
+        background: #2b3843;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+      .job .track i {
+        height: 100%;
+        display: block;
+        background: var(--teal);
+      }
+      #currentJob {
+        margin: 12px 0;
+      }
+
+      #table td,
+      #table th {
+        padding: 11px 12px;
+      }
+      #table .info,
+      #table th:nth-child(2),
+      #table th:nth-child(3),
+      #table th:nth-child(4) {
+        text-align: left;
+      }
+      #table small {
+        display: block;
+        margin-top: 3px;
+        font-weight: 500;
+      }
+      #table .wo {
+        font: 600 13px monospace;
+      }
+      #table .loss {
+        display: block;
+        color: var(--orange);
+        font-weight: 650;
+        font-size: 13px;
+      }
+      #table .loss:hover {
+        text-decoration: underline;
+      }
+      .tag.stop {
+        background: #482628;
+        color: #ffa099;
+      }
+      #stopLog h2 {
+        margin: 18px 0 5px;
+      }
+      #stopLog td,
+      #stopLog th {
+        text-align: left;
+        font-weight: 500;
+      }
+      #stopLog .scroll {
+        margin-top: 8px;
+        max-height: 230px;
+      }
+      #stopLog th {
+        position: sticky;
+        top: 0;
+      }
+      #stopLog td:last-child,
+      #stopLog th:last-child {
+        text-align: right;
+      }
+      #currentJob .tag {
+        white-space: normal;
+      }
+      .jobs {
+        overflow: hidden;
+      }
+      .jobs .tableHead {
+        flex-wrap: wrap;
+      }
+      .jobs p {
+        margin: 0;
+        padding: 12px 18px;
+        border-top: 1px solid var(--rule);
+        font-size: 12px;
+      }
+      #logDialog {
+        width: min(1000px, 96%);
+      }
+      #logBody .scroll {
+        max-height: 55svh;
+        margin: 14px 0;
+      }
+      .events :is(th, td) {
+        text-align: left;
+        cursor: auto;
+      }
+      .events th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      #showLog,
+      #downloadLog {
+        background: #19382f;
+        color: #80e9b8;
+        border-color: #2c5748;
+      }
+      #logBody p {
+        margin-top: 14px;
+        color: var(--ink);
+      }
+      .yieldPanel,
+      .timeline {
+        margin-bottom: 17px;
+        padding: 18px 20px;
+      }
+      .yieldPanel {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 26px;
+        align-items: center;
+      }
+      #yieldShifts {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin: 14px 0;
+        font-size: 12px;
+      }
+      #yieldShifts b {
+        display: block;
+        font-size: 16px;
+      }
+      #yieldLines {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 7px 14px;
+      }
+      #yieldLines button {
+        display: grid;
+        grid-template-columns: auto 1fr 55px 70px;
+        border: 0;
+        padding: 0 6px;
+        text-align: right;
+      }
+      .yieldTrack {
+        height: 7px;
+        background: #e79968;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+      .yieldTrack i {
+        display: block;
+        height: 100%;
+        background: var(--teal);
+      }
+      .timeline .tableHead {
+        padding: 0;
+      }
+      .timeline .legend {
+        margin: 12px 0;
+      }
+      #timelineDate {
+        padding: 6px 10px;
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+      }
+      #timeTracks {
+        min-width: 690px;
+        padding: 4px 16px 4px 0;
+      }
+      .ticks {
+        margin: 0 -14px 8px 64px;
+        display: flex;
+        justify-content: space-between;
+        color: var(--dim);
+        font-size: 11px;
+      }
+      .lane,
+      .lane > div {
+        display: flex;
+      }
+      .lane > div {
+        flex: 1;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .lane {
+        margin: 6px 0;
+      }
+      .lane button {
+        height: 24px;
+        border: 0;
+        padding: 0;
+        border-radius: 0;
+      }
+      .lane > button {
+        width: 80px;
+        justify-content: flex-start;
+        color: #9fe8c9;
+        font-size: 12px;
+      }
+      .lane > div button {
+        box-shadow: inset -1px 0 #10182080;
+      }
+      .lane > div button:is(:hover, :focus-visible) {
+        filter: brightness(1.3);
+        outline: 2px solid white;
+        outline-offset: -2px;
+      }
+      .lane .state0,
+      .state0 {
+        background: #27976e;
+      }
+      .lane .state1,
+      .state1 {
+        background: #f16e70;
+      }
+      .lane .state2,
+      .state2 {
+        background: #e7af55;
+      }
+      .lane .state3,
+      .state3 {
+        background: #7792c6;
+      }
+      #timeInfo {
+        background: #0e161c;
+        border-radius: 7px;
+        padding: 10px 12px;
+        margin: 8px 0 0;
+        color: #dce8ef;
+      }
+      .causes {
+        margin-top: 12px;
+        position: relative;
+      }
+      .causes > div {
+        display: grid;
+        grid-template-columns: 120px 1fr 47px 49px;
+        align-items: center;
+        height: 36px;
+        font-size: 11px;
+      }
+      .causes > div > div {
+        background: #26323b;
+      }
+      .causes i {
+        display: block;
+        height: 15px;
+        background: #338973;
+      }
+      .causes b,
+      .causes small {
+        text-align: right;
+      }
+      .causes small {
+        color: #ffca7d;
+      }
+      .causes svg {
+        position: absolute;
+        left: 120px;
+        top: 0;
+        height: 100%;
+        width: calc(100% - 216px);
+        overflow: visible;
+        pointer-events: none;
+      }
+      @media (max-width: 940px) {
+        .yieldPanel {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .timeline,
+        .yieldPanel {
+          padding: 14px;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="pulse.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap flex">
+        <div class="brand">
+          <svg width="34" height="34" viewBox="0 0 34 34">
+            <rect width="34" height="34" rx="10" fill="#54e3ad" />
+            <path
+              d="M5 18h6l4-10 5 18 4-11 2 3h3"
+              stroke="#09241d"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+              fill="none"
+            /></svg
+          >SMT Pulse
+        </div>
+        <nav aria-label="Dashboard sections" id="nav"></nav>
+        <div class="filters">
+          <span class="demo">Demo data</span
+          ><button id="wallBtn" title="TV mode" aria-label="TV mode">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="1.8"
+            >
+              <rect x="2" y="4" width="20" height="14" rx="2" />
+              <path d="M7 22h10M12 18v4" />
+            </svg></button
+          ><button id="export">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6" /></svg
+            >Export CSV
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="title">
+        <div>
+          <h1 id="heading">Production overview</h1>
+          <p id="subtitle"></p>
+        </div>
+        <div class="filters">
+          <div class="seg">
+            <button id="daily">Daily</button><button id="weekly">Weekly</button>
+          </div>
+          <div class="field">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M3 5h18M6 12h12m-9 7h6" /></svg
+            ><select id="line" aria-label="Production line">
+              <option value="-1">All lines</option>
+            </select>
+          </div>
+          <div class="field date">
+            <button id="prev" aria-label="Previous period">◀</button
+            ><label
+              ><svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M7 2v6m10-6v6M3 11h18" /></svg
+              ><span id="period"></span
+              ><input
+                type="date"
+                aria-label="Choose production date"
+                id="date" /></label
+            ><button id="next" aria-label="Next period">▶</button>
+          </div>
+        </div>
+      </div>
+      <div class="cards" id="cards"></div>
+
+      <section data-page="overview">
+        <div class="charts">
+          <div id="overviewChart"></div>
+          <article class="alerts">
+            <div class="flex">
+              <h2>Needs attention <span id="count"></span></h2>
+              <button id="limitsBtn" class="link">Thresholds</button>
+            </div>
+            <div id="priority"></div>
+            <button class="link" id="allBtn">Review all alerts →</button>
+          </article>
+        </div>
+        <article class="fleet">
+          <div class="flex tableHead">
+            <div>
+              <h2>Line overview</h2>
+              <p id="plantTime"></p>
+            </div>
+            <div class="seg" id="scope">
+              <button data-scope="all">All</button
+              ><button data-scope="stopped">Down</button
+              ><button data-scope="flagged">Flagged</button>
+            </div>
+          </div>
+          <div id="fleet" class="scroll"></div>
+        </article>
+      </section>
+      <section data-page="production">
+        <article class="jobs">
+          <div class="flex tableHead">
+            <h2>Line performance</h2>
+            <span id="running"></span
+            ><button id="showLog">Downtime log ↗</button>
+          </div>
+          <div id="table" class="scroll"></div>
+          <p>
+            Current orders and machine states are a simulated snapshot as of
+            <strong id="asOf"></strong>. Downtime and output follow the selected
+            period. Select a line to see all stops by shift. WO finish times use
+            the last seven completed production days’ average output and assume
+            continued production. Stopped lines await restart.
+          </p>
+        </article>
+        <div class="charts">
+          <article>
+            <div class="flex">
+              <h2 id="barTitle"></h2>
+              <div class="legend">
+                <span><i style="background: #50c896"></i>Actual</span
+                ><span><i class="dash"></i>Target</span>
+              </div>
+            </div>
+            <div class="plot" id="bars"></div>
+          </article>
+          <article>
+            <h2>Shift performance</h2>
+            <div id="shifts"></div>
+            <p id="shiftNote"></p>
+          </article>
+        </div>
+        <article class="padded">
+          <div class="flex">
+            <h2 id="hourTitle">Hourly output</h2>
+            <div class="legend">
+              <span><i style="background: #50c896"></i>Actual</span
+              ><span><i class="dash"></i>Target</span>
+            </div>
+          </div>
+          <p id="hourNote"></p>
+          <div class="plot" id="hourBars"></div>
+          <small
+            >Hourly counts are estimated from shift totals and running minutes.
+            Loss estimates use the shift’s average running speed. Changeovers
+            and maintenance split the unscheduled time.</small
+          >
+        </article>
+      </section>
+      <section data-page="equipment">
+        <article class="health">
+          <div class="flex tableHead">
+            <h2>Line utilization &amp; OEE</h2>
+            <span>Simulated equipment data · Select a line for details</span>
+          </div>
+          <div id="healthSummary"></div>
+          <div class="scroll" id="equipment"></div>
+          <details>
+            <summary>How utilization and OEE are calculated</summary>
+            <p>
+              Utilization measures planned production time as a share of 24
+              hours per day. Run share measures actual running time against the
+              same 24 hours. Downtime is planned time minus running time.
+            </p>
+            <p>
+              OEE = Availability × Performance × Quality. Availability is
+              running time divided by planned time. Performance is the ideal
+              time for all boards divided by running time. Quality is first-pass
+              good boards divided by all boards, including rejects.
+            </p>
+            <p>
+              Existing output counts as good boards. The demo simulates planned
+              minutes, stops, rejects and a fixed ideal cycle per line. Each
+              shift spans 12 hours. Overall OEE uses total ideal time for good
+              boards divided by total planned time. The trend ends at the
+              selected period.
+            </p>
+          </details>
+        </article>
+      </section>
+      <section data-page="downtime">
+        <div class="flex tools">
+          <h2 id="lossTotals"></h2>
+          <button id="openLog">Downtime log ↗</button>
+        </div>
+        <article class="timeline">
+          <div class="flex tableHead">
+            <h2>Line activity</h2>
+            <select id="timelineDate" aria-label="Timeline day"></select>
+          </div>
+          <div class="legend">
+            <span><i class="state0"></i>Running</span
+            ><span><i class="state1"></i>Downtime</span
+            ><span><i class="state2"></i>Changeover</span
+            ><span><i class="state3"></i>Planned maintenance</span>
+          </div>
+          <div class="scroll"><div id="timeTracks"></div></div>
+          <p id="timeInfo" aria-live="polite"></p>
+        </article>
+        <div class="charts">
+          <article>
+            <h2>Downtime Pareto</h2>
+            <p>
+              Minutes by cause ·
+              <span style="color: #ffca7d">Cumulative share</span>
+            </p>
+            <div id="pareto"></div>
+          </article>
+          <article>
+            <h2>Largest stops</h2>
+            <div id="longest"></div>
+          </article>
+        </div>
+      </section>
+      <section data-page="quality">
+        <article class="yieldPanel">
+          <div>
+            <h2>First pass yield (FPY)</h2>
+            <div class="value good" id="yieldScore"></div>
+            <p id="yieldCount"></p>
+            <div id="yieldShifts"></div>
+            <small
+              >Boards passing on the first attempt divided by all boards
+              inspected. The demo uses the same first-pass counts for OEE
+              Quality.</small
+            >
+          </div>
+          <div id="yieldLines"></div>
+        </article>
+        <div class="charts">
+          <article>
+            <h2>First-pass failures by cause</h2>
+            <p>Illustrative mix · One primary defect per failed board</p>
+            <div id="defects"></div>
+          </article>
+          <article>
+            <h2>Yield vs threshold</h2>
+            <p id="yieldLimit"></p>
+            <div id="weak"></div>
+          </article>
+        </div>
+      </section>
+      <section data-page="forecast">
+        <div class="charts" id="forecastGrid">
+          <article id="trendPanel">
+            <div class="flex">
+              <h2 id="trendTitle">Output trend & forecast</h2>
+              <div class="legend">
+                <span><i style="background: #52dba3"></i>Actual</span
+                ><span><i class="dash"></i>Target</span
+                ><span
+                  ><i class="dash" style="border-color: #9ab9ff"></i
+                  >Forecast</span
+                >
+              </div>
+            </div>
+            <p id="span"></p>
+            <div class="plot" id="trend"></div>
+          </article>
+          <article class="prediction">
+            <div class="flex">
+              <h2 id="forecastTitle"></h2>
+              <small id="futureDate"></small>
+            </div>
+            <div id="summary"></div>
+            <details>
+              <summary>How the forecast works</summary>
+              <p id="method"></p>
+            </details>
+          </article>
+        </div>
+        <article>
+          <div class="tableHead">
+            <h2>Work order delivery</h2>
+            <p id="dueNote"></p>
+          </div>
+          <div class="scroll" id="delivery"></div>
+        </article>
+      </section>
+      <footer>
+        Simulated production records · Output in finished PCBs · Two shifts per
+        day · Weeks run Monday–Sunday · All dates are plant-local.
+      </footer>
+    </main>
+    <dialog id="limits">
+      <form id="limitForm">
+        <div class="flex">
+          <h2>Alert thresholds</h2>
+          <button type="button" onclick="$('limits').close()">Close</button>
+        </div>
+        <p>
+          Demo defaults apply to every line. Changes are saved in this browser.
+          Stopped lines and late orders always appear.
+        </p>
+        <label
+          >Minimum FPY (%)<input
+            id="minYield"
+            type="number"
+            step=".01"
+            min="0"
+            max="100"
+            required
+        /></label>
+        <label
+          >Minimum OEE (%)<input
+            id="minOee"
+            type="number"
+            step=".1"
+            min="0"
+            max="100"
+            required
+        /></label>
+        <label
+          >Minimum attainment (%)<input
+            id="minOut"
+            type="number"
+            step=".1"
+            min="0"
+            max="100"
+            required
+        /></label>
+        <label
+          >Delivery warning (minutes before due)<input
+            id="buffer"
+            type="number"
+            min="0"
+            max="1440"
+            required
+        /></label>
+        <div class="flex">
+          <button type="button" id="defaults">Reset defaults</button
+          ><button class="save">Apply</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="alerts">
+      <div class="flex">
+        <h2>All alerts</h2>
+        <button onclick="$('alerts').close()">Close</button>
+      </div>
+      <p id="alertContext"></p>
+      <div id="alertList"></div>
+    </dialog>
+    <dialog id="wall">
+      <div class="flex">
+        <h2>SMT Pulse · Demo</h2>
+        <button onclick="$('wall').close()">Exit TV mode</button>
+      </div>
+      <div id="monitor"></div>
+    </dialog>
+    <dialog id="logDialog">
+      <div class="flex">
+        <h2 id="logTitle"></h2>
+        <button id="closeLog" aria-label="Close downtime log">✕</button>
+      </div>
+      <p>
+        Simulated stops in Malaysia time. Day shift 08:00–20:00, night shift
+        20:00–08:00 the next day. Stops belong to the production date when the
+        shift cycle began.
+      </p>
+      <div id="logBody"></div>
+      <button id="downloadLog">Export downtime CSV</button>
+    </dialog>
+    <dialog id="detail">
+      <div class="flex">
+        <h2 id="detailTitle"></h2>
+        <button id="close" aria-label="Close">✕</button>
+      </div>
+      <div id="currentJob"></div>
+      <p id="detailInfo"></p>
+      <div id="detailTable" class="scroll"></div>
+      <div id="stopLog"></div>
+      <div id="equipmentDetails"></div>
+    </dialog>
+    <script src="operations.js"></script>
+    <script src="pulse.js"></script>
+    <script src="dashboard.js"></script>
+  </body>
+</html>
